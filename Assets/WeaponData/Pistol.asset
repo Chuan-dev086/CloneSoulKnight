@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd971f64ed2849aa98f6230dcb580a52, type: 3}
+  m_Name: Pistol
+  m_EditorClassIdentifier: Assembly-CSharp::Script.WeaponData
+  weaponName: Pistol
+  weaponSprite: {fileID: 0}
+  bulletPrefab: {fileID: 3286389658550172672, guid: 8664a394c72e7844c8f0c1c2f5ee722f, type: 3}
+  damage: 1
+  fireRate: 0.2
+  bulletSpeed: 12
+  energyCost: 0
+  bulletsPerShot: 1
+  spreadAngle: 0

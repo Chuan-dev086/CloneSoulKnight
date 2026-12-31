@@ -1,4 +1,5 @@
 using UnityEngine;
+using Script;
 
 public class WeaponController : MonoBehaviour
 {
