@@ -8,6 +8,7 @@ public class Enemy : MonoBehaviour, IDamageable
     [Header("Stats")]
     [SerializeField] private int maxHp = 3;
     [SerializeField] private float moveSpeed = 2.5f;
+    [SerializeField] private float stopDistance = 1.0f;
 
     [Header("Hit Flash")]
     [SerializeField] private float flashDuration = 0.08f;
@@ -19,6 +20,7 @@ public class Enemy : MonoBehaviour, IDamageable
     private Color originalColor;
     private Transform player;
     private Coroutine flashCoroutine;
+    private WaitForSeconds flashWait;
 
     private void Awake()
     {
@@ -26,6 +28,7 @@ public class Enemy : MonoBehaviour, IDamageable
         sr = GetComponent<SpriteRenderer>();
         originalColor = sr.color;
         currentHp = maxHp;
+        flashWait = new WaitForSeconds(flashDuration);
 
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
@@ -48,8 +51,15 @@ public class Enemy : MonoBehaviour, IDamageable
             return;
         }
 
-        Vector2 direction = ((Vector2)player.position - rb.position).normalized;
-        rb.linearVelocity = direction * moveSpeed;
+        Vector2 toPlayer = (Vector2)player.position - rb.position;
+
+        if (toPlayer.magnitude <= stopDistance)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        rb.linearVelocity = toPlayer.normalized * moveSpeed;
     }
 
     public void TakeDamage(int damage)
@@ -72,7 +82,7 @@ public class Enemy : MonoBehaviour, IDamageable
     private IEnumerator FlashWhite()
     {
         sr.color = flashColor;
-        yield return new WaitForSeconds(flashDuration);
+        yield return flashWait;
         sr.color = originalColor;
         flashCoroutine = null;
     }
