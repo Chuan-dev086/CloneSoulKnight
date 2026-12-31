@@ -4,42 +4,81 @@ public class WeaponController : MonoBehaviour
 {
     [Header("Reference Settings")]
     public Transform gunTransform;
+    public SpriteRenderer gunRenderer;
     public Transform firePoint;
-    public GameObject bulletPrefab;
-    
-    [Header("Weapon Stats")]
-    public float fireRate = 0.2f;
+
+    [Header("Weapon Data")]
+    public WeaponData currentWeapon;
+
+    private Camera mainCam;
     private float nextFireTime = 0f;
+
+    void Start()
+    {
+        mainCam = Camera.main;
+        ApplyWeaponData();
+    }
+
+    // 切换武器时调用此方法即可
+    public void EquipWeapon(WeaponData newWeapon)
+    {
+        currentWeapon = newWeapon;
+        ApplyWeaponData();
+    }
+
+    private void ApplyWeaponData()
+    {
+        if (currentWeapon == null) return;
+        if (gunRenderer != null && currentWeapon.weaponSprite != null)
+        {
+            gunRenderer.sprite = currentWeapon.weaponSprite;
+        }
+    }
 
     void Update()
     {
+        if (currentWeapon == null) return;
+
         AimAtMouse();
 
-        // Fire continuously while holding left mouse button, respecting cooldown
         if (Input.GetMouseButton(0) && Time.time >= nextFireTime)
         {
             Shoot();
-            nextFireTime = Time.time + fireRate;
+            nextFireTime = Time.time + currentWeapon.fireRate;
         }
     }
 
     void AimAtMouse()
     {
-        // Convert mouse screen position to 2D world position
-        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3 mousePos = mainCam.ScreenToWorldPoint(Input.mousePosition);
         mousePos.z = 0f;
 
-        // Calculate direction and rotation angle toward the mouse
-        Vector2 direction = (mousePos - transform.position).normalized;
+        Vector2 direction = (mousePos - gunTransform.position).normalized;
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-        // Rotate the gun around the Z-axis
         gunTransform.rotation = Quaternion.Euler(0, 0, angle);
+
+        Vector3 scale = gunTransform.localScale;
+        scale.y = (angle > 90f || angle < -90f) ? -1f : 1f;
+        gunTransform.localScale = scale;
     }
 
     void Shoot()
     {
-        // Spawn bullet at firePoint with the gun's current rotation
-        Instantiate(bulletPrefab, firePoint.position, gunTransform.rotation);
+        int count = currentWeapon.bulletsPerShot;
+        float spread = currentWeapon.spreadAngle;
+
+        for (int i = 0; i < count; i++)
+        {
+            float randomOffset = Random.Range(-spread / 2f, spread / 2f);
+            Quaternion bulletRotation = gunTransform.rotation * Quaternion.Euler(0, 0, randomOffset);
+
+            GameObject bulletObj = Instantiate(currentWeapon.bulletPrefab, firePoint.position, bulletRotation);
+
+            if (bulletObj.TryGetComponent<Bullet>(out var bullet))
+            {
+                bullet.Init(currentWeapon.damage, currentWeapon.bulletSpeed);
+            }
+        }
     }
 }
