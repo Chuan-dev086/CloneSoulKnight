@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using Script;
 using UnityEngine;
 
@@ -28,6 +29,10 @@ public class Enemy : MonoBehaviour, IDamageable
     private IDamageable playerDamageable;
     private Coroutine flashCoroutine;
     private WaitForSeconds flashWait;
+
+    public event Action<int, int> OnHpChanged;
+    public int CurrentHp => currentHp;
+    public int MaxHp => maxHp;
 
     private void Awake()
     {
@@ -81,6 +86,7 @@ public class Enemy : MonoBehaviour, IDamageable
     public void TakeDamage(int damage)
     {
         currentHp -= damage;
+        OnHpChanged?.Invoke(currentHp, maxHp);
 
         if (currentHp <= 0)
         {
