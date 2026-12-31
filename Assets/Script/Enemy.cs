@@ -10,15 +10,22 @@ public class Enemy : MonoBehaviour, IDamageable
     [SerializeField] private float moveSpeed = 2.5f;
     [SerializeField] private float stopDistance = 1.0f;
 
+    [Header("Attack")]
+    [SerializeField] private int contactDamage = 1;
+    [SerializeField] private float attackRange = 1.2f;     // 要 >= stopDistance，否则打不到
+    [SerializeField] private float attackCooldown = 1.0f;  // 攻击间隔
+
     [Header("Hit Flash")]
     [SerializeField] private float flashDuration = 0.08f;
     [SerializeField] private Color flashColor = Color.white;
 
     private int currentHp;
+    private float nextAttackTime;
     private Rigidbody2D rb;
     private SpriteRenderer sr;
     private Color originalColor;
     private Transform player;
+    private IDamageable playerDamageable;
     private Coroutine flashCoroutine;
     private WaitForSeconds flashWait;
 
@@ -40,6 +47,7 @@ public class Enemy : MonoBehaviour, IDamageable
         if (playerObj != null)
         {
             player = playerObj.transform;
+            playerDamageable = playerObj.GetComponent<IDamageable>();
         }
     }
 
@@ -52,8 +60,16 @@ public class Enemy : MonoBehaviour, IDamageable
         }
 
         Vector2 toPlayer = (Vector2)player.position - rb.position;
+        float distance = toPlayer.magnitude;
 
-        if (toPlayer.magnitude <= stopDistance)
+        // 进入攻击范围且冷却好了，就对玩家造成伤害
+        if (distance <= attackRange && Time.time >= nextAttackTime && playerDamageable != null)
+        {
+            playerDamageable.TakeDamage(contactDamage);
+            nextAttackTime = Time.time + attackCooldown;
+        }
+
+        if (distance <= stopDistance)
         {
             rb.linearVelocity = Vector2.zero;
             return;
