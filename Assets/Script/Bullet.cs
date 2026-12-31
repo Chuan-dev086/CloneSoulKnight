@@ -9,18 +9,27 @@ public class Bullet : MonoBehaviour
 
     private Rigidbody2D rb;
 
+    void Awake()
+    {
+        // 改为 Awake 获取，确保 Instantiate 后立刻调用 Init 时 rb 已经准备就绪
+        rb = GetComponent<Rigidbody2D>();
+    }
+
     void Start()
     {
-        // Get Rigidbody2D and move forward along local X-axis
-        rb = GetComponent<Rigidbody2D>();
         rb.linearVelocity = transform.right * speed;
-        // Destroy bullet automatically after lifeTime expires
         Destroy(gameObject, lifeTime);
+    }
+
+    public void Init(int newDamage, float newSpeed)
+    {
+        damage = newDamage;
+        speed = newSpeed;
+        rb.linearVelocity = transform.right * speed;
     }
 
     void OnTriggerEnter2D(Collider2D collision)
     {
-        // Ignore collisions with the player or other bullets
         if (collision.CompareTag("Player") || collision.GetComponent<Bullet>() != null)
             return;
 
@@ -29,8 +38,7 @@ public class Bullet : MonoBehaviour
         {
             damageable.TakeDamage(damage);
         }
-        
-        // Destroy bullet when hitting anything else (walls, enemies, etc.)
+
         Destroy(gameObject);
     }
 }
