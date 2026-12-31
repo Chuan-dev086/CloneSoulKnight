@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System;
 using Script;
 using UnityEngine;
 
@@ -29,10 +30,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private float lastDamageTime;
     private float nextShieldRegenTime;
     private bool isInvincible;
+    
+    public event Action<int, int> OnHpChanged;
+    public event Action<int, int> OnShieldChanged; 
 
     private SpriteRenderer sr;
     private Color originalColor;
     private Coroutine invincibleCoroutine;
+
+    private void Start()
+    {
+        OnHpChanged?.Invoke(currentHp, maxHp);
+        OnShieldChanged?.Invoke(currentShield, maxShield);
+    }
 
     private void Awake()
     {
@@ -50,6 +60,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (Time.time - lastDamageTime >= shieldRegenDelay && Time.time >= nextShieldRegenTime)
         {
             currentShield++;
+            OnShieldChanged?.Invoke(currentShield, maxShield);
             nextShieldRegenTime = Time.time + shieldRegenInterval;
             Debug.Log($"[PlayerHealth] 护盾恢复 -> Shield: {currentShield}/{maxShield}, HP: {currentHp}/{maxHp}");
         }
@@ -77,7 +88,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
 
         Debug.Log($"[PlayerHealth] 受到 {damage} 点伤害 -> Shield: {currentShield}/{maxShield}, HP: {currentHp}/{maxHp}");
-
+        OnShieldChanged?.Invoke(currentShield, maxShield);
+        OnHpChanged?.Invoke(currentHp, maxHp);
         if (currentHp <= 0)
         {
             Die();
