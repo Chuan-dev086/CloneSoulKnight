@@ -1240,6 +1240,9 @@ MonoBehaviour:
   gunRenderer: {fileID: 1132580819}
   firePoint: {fileID: 58384938}
   currentWeapon: {fileID: 11400000, guid: b5982b64a2792a44daeac76d3101b35a, type: 2}
+  weapons:
+  - {fileID: 11400000, guid: b5982b64a2792a44daeac76d3101b35a, type: 2}
+  - {fileID: 11400000, guid: fbcfcfe1b4a2d8b40b177f0c3ad260b2, type: 2}
 --- !u!114 &1324427251
 MonoBehaviour:
   m_ObjectHideFlags: 0

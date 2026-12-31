@@ -10,14 +10,26 @@ public class WeaponController : MonoBehaviour
 
     [Header("Weapon Data")]
     public WeaponData currentWeapon;
+    public WeaponData[] weapons; // 把手枪、散弹枪等 WeaponData 都拖到这里
 
+    private int currentWeaponIndex = 0;
     private Camera mainCam;
     private float nextFireTime = 0f;
 
     void Start()
     {
         mainCam = Camera.main;
-        ApplyWeaponData();
+
+        // 如果配置了武器列表，默认装备第一把
+        if (weapons != null && weapons.Length > 0)
+        {
+            currentWeaponIndex = 0;
+            EquipWeapon(weapons[currentWeaponIndex]);
+        }
+        else
+        {
+            ApplyWeaponData();
+        }
     }
 
     // 切换武器时调用此方法即可
@@ -34,10 +46,13 @@ public class WeaponController : MonoBehaviour
         {
             gunRenderer.sprite = currentWeapon.weaponSprite;
         }
+        Debug.Log($"[WeaponController] 切换武器 -> {currentWeapon.weaponName}");
     }
 
     void Update()
     {
+        HandleWeaponSwitch();
+
         if (currentWeapon == null) return;
 
         AimAtMouse();
@@ -47,6 +62,36 @@ public class WeaponController : MonoBehaviour
             Shoot();
             nextFireTime = Time.time + currentWeapon.fireRate;
         }
+    }
+
+    void HandleWeaponSwitch()
+    {
+        if (weapons == null || weapons.Length <= 1) return;
+
+        // 按 Q 键切换到下一把
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            SwitchWeapon(1);
+        }
+
+        // 鼠标滚轮前后切换
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        if (scroll > 0f)
+        {
+            SwitchWeapon(1);
+        }
+        else if (scroll < 0f)
+        {
+            SwitchWeapon(-1);
+        }
+    }
+
+    void SwitchWeapon(int direction)
+    {
+        currentWeaponIndex = (currentWeaponIndex + direction + weapons.Length) % weapons.Length;
+        EquipWeapon(weapons[currentWeaponIndex]);
+        // 切枪后重置开火冷却，手感更跟手
+        nextFireTime = Time.time;
     }
 
     void AimAtMouse()
