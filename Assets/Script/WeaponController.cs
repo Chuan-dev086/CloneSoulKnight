@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Script;
 
@@ -7,21 +8,22 @@ public class WeaponController : MonoBehaviour
     public Transform gunTransform;
     public SpriteRenderer gunRenderer;
     public Transform firePoint;
+    public PlayerEnergy playerEnergy; // 用于扣除射击蓝耗
 
-    [Header("Weapon Data")]
+    [Header("Weapon Inventory")]
+    public List<WeaponData> weapons = new List<WeaponData>(); // 把 Pistol 和 Shotgun 都拖进来
     public WeaponData currentWeapon;
-    public WeaponData[] weapons; // 把手枪、散弹枪等 WeaponData 都拖到这里
 
-    private int currentWeaponIndex = 0;
     private Camera mainCam;
+    private int currentWeaponIndex = 0;
     private float nextFireTime = 0f;
 
     void Start()
     {
         mainCam = Camera.main;
 
-        // 如果配置了武器列表，默认装备第一把
-        if (weapons != null && weapons.Length > 0)
+        // 如果武器列表不为空，默认装备第 1 把
+        if (weapons != null && weapons.Count > 0)
         {
             currentWeaponIndex = 0;
             EquipWeapon(weapons[currentWeaponIndex]);
@@ -32,11 +34,14 @@ public class WeaponController : MonoBehaviour
         }
     }
 
-    // 切换武器时调用此方法即可
     public void EquipWeapon(WeaponData newWeapon)
     {
         currentWeapon = newWeapon;
         ApplyWeaponData();
+        if (currentWeapon != null)
+        {
+            Debug.Log($"[WeaponController] 切换武器 -> {currentWeapon.weaponName}");
+        }
     }
 
     private void ApplyWeaponData()
@@ -46,7 +51,6 @@ public class WeaponController : MonoBehaviour
         {
             gunRenderer.sprite = currentWeapon.weaponSprite;
         }
-        Debug.Log($"[WeaponController] 切换武器 -> {currentWeapon.weaponName}");
     }
 
     void Update()
@@ -59,39 +63,37 @@ public class WeaponController : MonoBehaviour
 
         if (Input.GetMouseButton(0) && Time.time >= nextFireTime)
         {
-            Shoot();
-            nextFireTime = Time.time + currentWeapon.fireRate;
+            if (playerEnergy == null || playerEnergy.TrySpendEnergy(currentWeapon.energyCost))
+            {
+                Shoot();
+                nextFireTime = Time.time + currentWeapon.fireRate;
+            }
         }
     }
 
-    void HandleWeaponSwitch()
+    private void HandleWeaponSwitch()
     {
-        if (weapons == null || weapons.Length <= 1) return;
+        if (weapons == null || weapons.Count <= 1) return;
 
-        // 按 Q 键切换到下一把
+        // 按 Q 键切换下一把武器
         if (Input.GetKeyDown(KeyCode.Q))
         {
-            SwitchWeapon(1);
+            currentWeaponIndex = (currentWeaponIndex + 1) % weapons.Count;
+            EquipWeapon(weapons[currentWeaponIndex]);
         }
 
-        // 鼠标滚轮前后切换
+        // 支持鼠标滚轮切换
         float scroll = Input.GetAxis("Mouse ScrollWheel");
         if (scroll > 0f)
         {
-            SwitchWeapon(1);
+            currentWeaponIndex = (currentWeaponIndex + 1) % weapons.Count;
+            EquipWeapon(weapons[currentWeaponIndex]);
         }
         else if (scroll < 0f)
         {
-            SwitchWeapon(-1);
+            currentWeaponIndex = (currentWeaponIndex - 1 + weapons.Count) % weapons.Count;
+            EquipWeapon(weapons[currentWeaponIndex]);
         }
-    }
-
-    void SwitchWeapon(int direction)
-    {
-        currentWeaponIndex = (currentWeaponIndex + direction + weapons.Length) % weapons.Length;
-        EquipWeapon(weapons[currentWeaponIndex]);
-        // 切枪后重置开火冷却，手感更跟手
-        nextFireTime = Time.time;
     }
 
     void AimAtMouse()
